@@ -697,17 +697,16 @@ NOTAS = [
     "[ANDERSON]\nChurn é quando o cliente encerra a conta, e reter sai mais barato do que conquistar outro. "
     "Estas são as dez perguntas do desafio.",
     # 3 pipeline
-    "[ANDERSON]\nO CSV com 10 mil clientes foi para um bucket no S3. A tabela fica no catálogo do Glue, "
-    "e o Athena roda o SQL direto sobre o arquivo, sem servidor.",
+    "[ANDERSON]\nO CSV foi para um bucket no S3, a tabela fica no catálogo do Glue "
+    "e o Athena roda o SQL direto sobre o arquivo.",
     # 4 evidências S3 + Glue
     "[ANDERSON]\nEste é o bucket no S3, com o dataset na pasta raw. "
-    "Embaixo, o catálogo do Glue com o banco churn_db e as tabelas clientes e clientes_parquet.",
+    "Embaixo, as tabelas registradas no catálogo do Glue.",
     # 5 evidências Athena banco
     "[ANDERSON]\nAqui o banco churn_db no Athena, com a tabela clientes e as 12 colunas. "
     "A validação deu 10 mil linhas e nenhum nulo.",
     # 6 evidências query
-    "[ANDERSON]\nE aqui uma das consultas executada no Athena: a da pergunta 4, "
-    "que calcula o teste estatístico dentro do próprio SQL.",
+    "[ANDERSON]\nE aqui a consulta da pergunta 4 executada no Athena.",
     # 7 código: criação
     "[ANDERSON]\nO código de criação: o banco churn_db e uma tabela externa, "
     "que não copia os dados, só descreve as colunas e aponta para o arquivo no S3.",
@@ -753,8 +752,10 @@ NOTAS = [
     "RESPOSTA: É quase igual, cerca de 100 mil nos dois grupos, e o teste confirma que a diferença "
     "não é significativa.",
     # 19 storage
-    "[ANDERSON]\nComo extra, convertemos a tabela para Parquet. "
-    "A mesma consulta leu 538 KB no CSV e só 1,6 KB no Parquet: 335 vezes menos dados.",
+    "[ANDERSON]\nComo extra, guardamos uma cópia da tabela em Parquet, um formato que grava os dados "
+    "por coluna e comprimidos. Rodamos a mesma pergunta nas duas tabelas e o resultado foi idêntico: "
+    "as respostas não mudam. O ganho está no processamento: o Athena leu 538 KB no CSV "
+    "e só 1,6 KB no Parquet, 335 vezes menos. Com grandes volumes, isso reduz custo e tempo de consulta.",
     # 20 síntese
     "[ANDERSON]\nJuntando os fatores: cliente alemão, de 40 a 59 anos e inativo tem 61% de churn. "
     "Ativo, com menos de 40 anos e dois produtos, só 2,8%.",
