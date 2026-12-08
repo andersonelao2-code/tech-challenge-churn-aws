@@ -1,37 +1,20 @@
 # Checklist de entrega — Tech Challenge Fase 3
 
-Rode esta lista antes de submeter. Itens do edital marcados com **(edital)**.
+Itens exigidos no enunciado.
 
-## AWS (edital)
+## Banco de dados na AWS
 
-- [x] Bucket S3 criado com o CSV (versão LF) em `raw/bank_churn/` **(edital)**
-- [x] Banco `churn_db` e tabela `clientes` criados no Athena **(edital)**
-- [x] Query de validação: 10.000 linhas e 0 nulos em todas as colunas
-- [x] Queries 01–10 rodadas no Athena e números iguais a `results/metrics/respostas_referencia.md` **(edital)**
-- [x] Extras rodados (11, 12 Parquet, 13) — opcional
-- [x] Prints salvos em `docs/evidencias/` (01 bucket S3, 02 banco/tabela Athena, 03 query, 04 Parquet, 05 Glue) **(edital)**
-- [x] Apresentação regerada com os prints (sem quadro "PENDENTE") e PDF reexportado
+- [x] Banco de dados em nuvem com Amazon S3 e Amazon Athena
+- [x] Dados carregados, estruturados e consultados com SQL no Athena
+- [x] Respostas às 10 perguntas analíticas
 
-## Vídeo (edital, máx. 5 min)
+## Entrega na plataforma FIAP
 
-- [ ] Mostra o bucket S3 com o dataset
-- [ ] Mostra o banco/tabela criados no Athena
-- [ ] Mostra o código SQL das queries
-- [ ] Duração ≤ 5:00 e áudio audível
-- [ ] Link abre sem pedir permissão (janela anônima)
-
-## Apresentação (edital)
-
-- [x] Resposta e interpretação para as 10 perguntas
-- [x] Em PDF (`docs/apresentacao_executiva.pdf`)
-- [x] Gráficos com rótulos, fonte SQL indicada em cada slide
-- [x] Conclusões e recomendações de negócio
-
-## Repositório
-
-- [x] `sql/` com um arquivo por pergunta e comentário da pergunta no topo
-- [x] `README.md` com identificação, arquitetura, respostas e como reproduzir
-- [x] Nenhum dataset nem credencial AWS commitados
-- [x] Repositório **público** — confirmado sem login (HTTP 200)
-- [ ] `submissao/entrega.json` com o link do vídeo e PDF gerado
-- [ ] PDF de submissão enviado na plataforma FIAP
+- [x] Evidências do banco de dados criado na AWS (`docs/evidencias/`)
+- [x] Scripts SQL (`sql/`)
+- [ ] Vídeo de no máximo 5 minutos mostrando:
+  - [ ] o bucket S3 contendo o dataset
+  - [ ] o banco criado no Athena
+  - [ ] o código SQL com as queries utilizadas
+- [x] Apresentação com as respostas e interpretações das perguntas, em PDF (`docs/apresentacao_executiva.pdf`)
+- [ ] PDF de submissão gerado com os links (repositório, vídeo, apresentação) e enviado na plataforma

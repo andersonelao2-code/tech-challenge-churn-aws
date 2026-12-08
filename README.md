@@ -90,8 +90,6 @@ CSV (CRLF→LF)  →  Amazon S3                 →  Glue Data Catalog        �
   comprimido, com uma pasta por país. Medido no Athena: a mesma query de churn por país leu
   **538,67 KB no CSV e 1,61 KB no Parquet (335 vezes menos dado escaneado)**.
 
-Passo a passo no console: [`docs/guia_aws.md`](docs/guia_aws.md).
-
 ---
 
 ## 5. Respostas às perguntas analíticas
@@ -141,16 +139,14 @@ Alemanha.
 ├── scripts/
 │   ├── preparar_csv.py                CRLF → LF (pré-requisito do Athena)
 │   ├── validar_local.py               roda os SQLs em DuckDB → results/metrics/
-│   ├── montar_apresentacao.py         gera docs/apresentacao_executiva.pptx
-│   └── exportar_pdf.ps1               exporta o .pdf pelo PowerPoint
+│   ├── montar_apresentacao.py         gera a apresentação a partir dos resultados
+│   └── exportar_pdf.ps1               exporta a apresentação em PDF
 ├── results/
 │   ├── athena/resultados_athena.md    resultados reais das queries no Athena
 │   └── metrics/                       gabarito local: um CSV por query + testes estatísticos
 ├── docs/
 │   ├── apresentacao_executiva.pdf     apresentação de entrega
-│   ├── evidencias/                    prints do console AWS (S3, Glue, Athena)
-│   ├── guia_aws.md                    passo a passo no console
-│   └── roteiro_video.md
+│   └── evidencias/                    prints do console AWS (S3, Glue, Athena)
 └── submissao/                         entrega.json + gerador do PDF de submissão
 ```
 
@@ -158,7 +154,8 @@ Alemanha.
 
 ## 7. Como reproduzir
 
-**Na AWS:** siga [`docs/guia_aws.md`](docs/guia_aws.md) (bucket → upload → `sql/00` → `sql/01`–`13`).
+**Na AWS:** criar o bucket, subir o CSV convertido em `raw/bank_churn/`, definir o local de resultados do
+Athena (`athena-results/`) e rodar `sql/00` (banco e tabela) e depois `sql/01` a `sql/13`, um comando por vez.
 
 **Localmente** (Python 3.12, sem AWS, para conferir os números):
 
@@ -166,15 +163,9 @@ Alemanha.
 pip install -r requirements.txt
 python scripts/preparar_csv.py "caminho/Bank Customer Churn Prediction.csv"
 python scripts/validar_local.py          # resultados em results/metrics/
-python scripts/montar_apresentacao.py    # docs/apresentacao_executiva.pptx
-powershell -File scripts/exportar_pdf.ps1  # .pdf (Windows + PowerPoint)
+python scripts/montar_apresentacao.py    # apresentação
+powershell -File scripts/exportar_pdf.ps1  # PDF da apresentação (Windows + PowerPoint)
 ```
 
 O `validar_local.py` roda os **mesmos arquivos SQL** num DuckDB. A única troca de dialeto é
 `APPROX_PERCENTILE` → `quantile_cont`, por isso as medianas podem diferir do Athena em centavos.
-
----
-
-## 8. Licença
-
-MIT — ver [`LICENSE`](LICENSE). Dataset: uso acadêmico, conforme disponibilizado pela POSTECH/FIAP.

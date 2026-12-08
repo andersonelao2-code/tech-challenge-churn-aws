@@ -30,3 +30,6 @@ Thumbs.db
 
 # Lock do Office ao abrir o .pptx
 ~$*
+
+# Apresentação editável (fica só no PC; no GitHub vai o PDF)
+docs/*.pptx

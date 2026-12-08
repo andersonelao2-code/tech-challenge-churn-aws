@@ -595,6 +595,74 @@ texto(s, Inches(0.6), Inches(5.6), Inches(12.1), Inches(1.2), [
 texto(s, Inches(0.6), Inches(7.05), Inches(8), Inches(0.25), RODAPE, tam=9, cor=VERDE_CLARO)
 texto(s, Inches(12.2), Inches(7.05), Inches(0.5), Inches(0.25), str(n), tam=9, cor=VERDE_CLARO, alinhar=PP_ALIGN.RIGHT)
 
+# ------------------------------------------------------------- anotações --
+# Texto para ler na apresentação (aparece em "Anotações" no PowerPoint).
+# ~13 s por slide: os 19 slides somam cerca de 4 min 20 s em ritmo normal.
+NOTAS = [
+    # 1 capa
+    "[ANDERSON] Olá, somos o Grupo 64, turma 2DTATBB: eu, Anderson, e a Pricilla. "
+    "Nossa pergunta é: por que o cliente vai embora do banco? "
+    "Montamos uma pipeline na AWS, com S3 e Athena, e respondemos tudo com SQL.",
+    # 2 problema
+    "[ANDERSON] Churn é quando o cliente encerra a conta. Para o banco é perda de receita, "
+    "e reter sai mais barato do que conquistar outro cliente. Estas são as dez perguntas que vamos responder.",
+    # 3 pipeline
+    "[ANDERSON] A arquitetura: o CSV com 10 mil clientes vai para um bucket no S3, nosso data lake. "
+    "A tabela fica no catálogo do Glue e o Athena roda o SQL direto no arquivo, sem servidor, "
+    "cobrando só pelo dado lido.",
+    # 4 evidências S3 + Glue
+    "[ANDERSON] Este é o nosso bucket, com o dataset na pasta raw. Embaixo, o catálogo do Glue com o banco churn_db "
+    "e as tabelas clientes e clientes_parquet. (No vídeo: mostrar no console.)",
+    # 5 evidências Athena banco
+    "[ANDERSON] No Athena, criamos o banco e a tabela externa clientes, com as 12 colunas, apontando para o S3. "
+    "A validação confirma 10 mil linhas e nenhum nulo.",
+    # 6 evidências query
+    "[ANDERSON] Aqui a consulta da pergunta 4 rodando no Athena. Cada pergunta tem um script na pasta sql do "
+    "repositório. (No vídeo: rodar duas ou três queries ao vivo.)",
+    # 7 os dados
+    "[ANDERSON] A base tem 10 mil clientes, sem nulos e sem duplicados. O arquivo vinha com quebra de linha do Windows, "
+    "que no Athena deixaria o churn vazio. Corrigimos antes do upload.",
+    # 8 P1 e P2
+    "[PRICILLA] Perguntas 1 e 2: são 10 mil clientes e 2.037 saíram, 20,37% de churn. "
+    "Um em cada cinco. Essa é a nossa régua para comparar os grupos.",
+    # 9 P3 país
+    "[PRICILLA] Pergunta 3: a Alemanha tem 32% de churn, o dobro de França e Espanha. "
+    "Tem um quarto dos clientes e 40% das saídas.",
+    # 10 P4 gênero
+    "[PRICILLA] Pergunta 4: sim, há diferença significativa. Mulheres saem 25%, homens 16,5%. "
+    "O teste no Athena deu z igual a 10,65, bem acima de 1,96: não é acaso.",
+    # 11 P5 idade
+    "[PRICILLA] Pergunta 5: entre 50 e 59 anos, 56% saíram, mais da metade. "
+    "A faixa de 40 a 59 anos é 35% da base e 63% das saídas.",
+    # 12 P6 saldo
+    "[PRICILLA] Pergunta 6: quem tem mais saldo sai mais, 91 mil de saldo médio contra 73 mil de quem ficou. "
+    "Saldo zero é o grupo mais fiel. Parte disso vem da Alemanha, que não tem clientes com saldo zero.",
+    # 13 P7 produtos
+    "[PRICILLA] Pergunta 7: com dois produtos o churn cai para 7,6%. Com um produto é 27,7%, "
+    "e com três ou quatro quase todos saem.",
+    # 14 P8 ativos
+    "[PRICILLA] Pergunta 8: sim, inativos saem quase o dobro, 26,9% contra 14,3%. "
+    "A inatividade é um sinal que aparece antes da saída.",
+    # 15 P9 crédito
+    "[PRICILLA] Pergunta 9: o credit score praticamente não influencia. "
+    "O churn fica entre 18 e 22% em todas as faixas.",
+    # 16 P10 salário
+    "[PRICILLA] Pergunta 10: o salário médio de quem saiu e de quem ficou é quase igual, cerca de 100 mil, "
+    "e o teste confirma que a diferença não é significativa.",
+    # 17 storage
+    "[ANDERSON] Como extra de storage, convertemos a tabela para Parquet particionado por país. "
+    "A mesma consulta leu 538 KB no CSV e só 1,6 KB no Parquet, 335 vezes menos dado e menos custo.",
+    # 18 síntese
+    "[ANDERSON] Juntando os fatores: cliente alemão, de 40 a 59 anos e inativo tem 61% de churn. "
+    "Cliente ativo, com menos de 40 anos e dois produtos, só 2,8%.",
+    # 19 recomendações
+    "[ANDERSON] Recomendamos reativar inativos, oferecer o segundo produto, focar na faixa de 40 a 59 anos "
+    "e criar um plano para a Alemanha. Tudo está no nosso repositório. Obrigado!",
+]
+assert len(NOTAS) == len(prs.slides), (len(NOTAS), len(prs.slides))
+for sl, txt in zip(prs.slides, NOTAS):
+    sl.notes_slide.notes_text_frame.text = txt
+
 DESTINO.parent.mkdir(parents=True, exist_ok=True)
 prs.save(DESTINO)
 pend = [a for a in EVIDENCIAS if not (EVID / a).exists()]  # lista de arquivos
