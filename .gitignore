@@ -1,0 +1,32 @@
+# Dados — nunca versione datasets
+data/raw/*
+data/processed/*
+!data/**/.gitkeep
+!data/**/README.md
+
+# PDF de submissão gerado localmente
+submissao/submissao_*.pdf
+
+# Material antigo mantido só localmente
+_legado/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Ambiente e segredos (nunca commitar credenciais AWS)
+.env
+.env.*
+.aws/
+
+# SO / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Lock do Office ao abrir o .pptx
+~$*

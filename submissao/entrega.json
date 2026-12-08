@@ -1,0 +1,19 @@
+{
+  "turma": "2DTATBB",
+  "grupo": "Grupo 64",
+  "integrantes": [
+    {
+      "nome": "Anderson Leão da Silva",
+      "rm": "RM377734"
+    },
+    {
+      "nome": "Pricilla Teixeira da Silva",
+      "rm": "RM377773"
+    }
+  ],
+  "links": {
+    "repositorio": "https://github.com/andersonelao2-code/tech-challenge-churn-aws",
+    "video": "https://a-definir",
+    "apresentacao": "https://github.com/andersonelao2-code/tech-challenge-churn-aws/blob/main/docs/apresentacao_executiva.pdf"
+  }
+}

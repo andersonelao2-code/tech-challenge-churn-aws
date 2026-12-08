@@ -1,0 +1,9 @@
+variavel,teste,estatistica,p_valor
+gênero,qui-quadrado,113.45,1.72e-26
+país,qui-quadrado,301.26,3.83e-66
+cliente ativo,qui-quadrado,243.76,5.95e-55
+nº de produtos,qui-quadrado,1503.63,0.00e+00
+saldo,t de Welch (saiu x ficou),12.47,6.32e-35
+salário estimado,t de Welch (saiu x ficou),1.2,2.29e-01
+credit score,t de Welch (saiu x ficou),-2.63,8.46e-03
+idade,t de Welch (saiu x ficou),30.42,4.71e-179

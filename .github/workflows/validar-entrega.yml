@@ -1,0 +1,59 @@
+name: Validar entrega
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  estrutura:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pastas e arquivos obrigatórios
+        run: |
+          faltando=0
+          for d in sql scripts results docs; do
+            if [ ! -d "$d" ]; then echo "::error::pasta ausente: $d/"; faltando=1; fi
+          done
+          for f in README.md requirements.txt docs/apresentacao_executiva.pdf; do
+            if [ ! -f "$f" ]; then echo "::error::arquivo ausente: $f"; faltando=1; fi
+          done
+          exit $faltando
+
+      - name: Um SQL por pergunta (00 a 10), com a pergunta comentada
+        run: |
+          faltando=0
+          ls sql/00_*.sql >/dev/null 2>&1 || { echo "::error::falta sql/00_*.sql (DDL)"; faltando=1; }
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            n=$(printf "%02d" $i)
+            arq=$(ls sql/${n}_*.sql 2>/dev/null | head -1)
+            if [ -z "$arq" ]; then echo "::error::falta sql/${n}_*.sql"; faltando=1; continue; fi
+            grep -q "^-- ${i}\." "$arq" || { echo "::error file=$arq::sem comentário '-- ${i}. <pergunta>'"; faltando=1; }
+          done
+          exit $faltando
+
+      - name: Datasets e credenciais não versionados
+        run: |
+          dados=$(git ls-files 'data/**' | grep -Ev '(\.gitkeep|README\.md)$' || true)
+          if [ -n "$dados" ]; then echo "::error::há dados versionados em data/:"; echo "$dados"; exit 1; fi
+          if git grep -nE 'AKIA[0-9A-Z]{16}|aws_secret_access_key' -- . ':!.github/'; then
+            echo "::error::possível credencial AWS no repositório"; exit 1
+          fi
+
+      - name: README preenchido
+        run: |
+          if grep -q "PREENCHER" README.md; then
+            echo "::error::README.md ainda contém marcadores PREENCHER"; exit 1
+          fi
+
+      - name: PDF de submissão válido
+        run: |
+          pip install --quiet reportlab
+          python submissao/gerar_submissao.py

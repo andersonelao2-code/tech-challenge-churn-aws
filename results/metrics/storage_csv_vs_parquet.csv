@@ -1,0 +1,3 @@
+formato,bytes,arquivos,kb,pct_do_csv
+CSV (texto),551599,1,538.7,100.0
+"Parquet + Snappy, particionado por país",197278,3,192.7,35.8
