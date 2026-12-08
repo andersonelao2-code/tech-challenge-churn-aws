@@ -5,7 +5,7 @@ CREATE TABLE churn_db.clientes_parquet
 WITH (
     format              = 'PARQUET',
     write_compression   = 'SNAPPY',
-    external_location   = 's3://SEU-BUCKET/curated/bank_churn_parquet/',
+    external_location   = 's3://tc-fase3-churn-grupo64-2026/curated/bank_churn_parquet/',
     partitioned_by      = ARRAY['country']
 ) AS
 SELECT customer_id, credit_score, gender, age, tenure, balance, products_number,

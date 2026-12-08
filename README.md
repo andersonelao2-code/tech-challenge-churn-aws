@@ -29,7 +29,7 @@ Amazon Athena, respondida com SQL.**
 | Repositório | <https://github.com/andersonelao2-code/tech-challenge-churn-aws> |
 | Vídeo (≤ 5 min) | _a definir_ |
 | Apresentação | <https://github.com/andersonelao2-code/tech-challenge-churn-aws/blob/main/docs/apresentacao_executiva.pdf> |
-| Evidências AWS | [`docs/evidencias/`](docs/evidencias/) |
+| Evidências AWS | [`docs/evidencias/`](docs/evidencias/) (prints) · [`results/athena/resultados_athena.md`](results/athena/resultados_athena.md) (resultados das queries no Athena) |
 | Scripts SQL | [`sql/`](sql/) |
 
 ---
@@ -74,18 +74,21 @@ quais características estão ligadas à saída de clientes.
 
 ```
 CSV (CRLF→LF)  →  Amazon S3                 →  Glue Data Catalog        →  Amazon Athena  →  respostas
-                  s3://<bucket>/raw/           churn_db.clientes          SQL (Trino)
+                  s3://tc-fase3-churn-         churn_db.clientes          SQL (Trino)
+                  grupo64-2026/raw/
                   bank_churn/                  (tabela externa,
                                                schema-on-read)
                          └── curated/bank_churn_parquet/  ← CTAS em Parquet + Snappy, particionado por país (extra)
 ```
 
+- **Onde está:** conta AWS do grupo, região **us-east-2 (Ohio)**, bucket `tc-fase3-churn-grupo64-2026`,
+  executado em 08/12/2026.
 - **S3** guarda o dado bruto (camada `raw`) e a versão otimizada (camada `curated`).
 - **Athena** lê os arquivos direto do S3 no momento da consulta. A tabela é só metadado no
   catálogo. Não há servidor nem banco ligado o tempo todo. Cobrança: US$ 5 por TB escaneado.
 - **Parquet particionado** (extra, matéria *Big Data Storage Structures*): formato colunar e
-  comprimido, com uma pasta por país. A tabela ocupa 36% do espaço do CSV e uma query filtrada por
-  país lê só a partição necessária.
+  comprimido, com uma pasta por país. Medido no Athena: a mesma query de churn por país leu
+  **538,67 KB no CSV e 1,61 KB no Parquet (335 vezes menos dado escaneado)**.
 
 Passo a passo no console: [`docs/guia_aws.md`](docs/guia_aws.md).
 
@@ -93,8 +96,10 @@ Passo a passo no console: [`docs/guia_aws.md`](docs/guia_aws.md).
 
 ## 5. Respostas às perguntas analíticas
 
-Números obtidos com os SQLs de [`sql/`](sql/). Gabarito completo em
-[`results/metrics/respostas_referencia.md`](results/metrics/respostas_referencia.md).
+Números obtidos no **Amazon Athena** com os SQLs de [`sql/`](sql/)
+([`results/athena/resultados_athena.md`](results/athena/resultados_athena.md)), idênticos ao gabarito local
+([`results/metrics/respostas_referencia.md`](results/metrics/respostas_referencia.md)), exceto medianas
+(o Athena usa percentil aproximado).
 
 | # | Pergunta | Resposta | SQL |
 |---|---|---|---|
@@ -138,10 +143,12 @@ Alemanha.
 │   ├── validar_local.py               roda os SQLs em DuckDB → results/metrics/
 │   ├── montar_apresentacao.py         gera docs/apresentacao_executiva.pptx
 │   └── exportar_pdf.ps1               exporta o .pdf pelo PowerPoint
-├── results/metrics/                   gabarito: um CSV por query + testes estatísticos
+├── results/
+│   ├── athena/resultados_athena.md    resultados reais das queries no Athena
+│   └── metrics/                       gabarito local: um CSV por query + testes estatísticos
 ├── docs/
 │   ├── apresentacao_executiva.pdf     apresentação de entrega
-│   ├── evidencias/                    prints do console AWS
+│   ├── evidencias/                    prints do console AWS (S3, Glue, Athena)
 │   ├── guia_aws.md                    passo a passo no console
 │   └── roteiro_video.md
 └── submissao/                         entrega.json + gerador do PDF de submissão

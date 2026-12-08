@@ -51,11 +51,24 @@ BRANCO = RGBColor(0xFF, 0xFF, 0xFF)
 SERIF = "Cambria"
 SANS = "Calibri"
 
-EVIDENCIAS = {
-    "01_bucket_s3.png": "Bucket S3 com o dataset em raw/bank_churn/",
-    "02_athena_banco_tabela.png": "Banco churn_db e tabela clientes no Athena",
-    "03_athena_query.png": "Query executada no Athena com o resultado",
-}
+# slides de evidência: (título, [(arquivo, recorte (x0, y0, x1, y1) no print 1568x667, legenda)])
+EVIDENCIAS_SLIDES = [
+    ("Amazon S3 e catálogo do Glue", [
+        ("01_bucket_s3.png", (240, 40, 1560, 335),
+         "Bucket tc-fase3-churn-grupo64-2026 (us-east-2): o CSV em raw/bank_churn/"),
+        ("05_glue_data_catalog.png", (240, 0, 1568, 320),
+         "AWS Glue Data Catalog: banco churn_db com as tabelas clientes (CSV) e clientes_parquet"),
+    ]),
+    ("Banco e tabela no Amazon Athena", [
+        ("02_athena_banco_tabela.png", (0, 115, 1568, 640),
+         "churn_db.clientes com as 12 colunas e a query de validação: 10.000 linhas, 0 nulos"),
+    ]),
+    ("Queries rodando no Amazon Athena", [
+        ("03_athena_query.png", (0, 115, 1568, 595),
+         "Pergunta 4: teste de significância calculado no próprio Athena (z = 10,65)"),
+    ]),
+]
+EVIDENCIAS = [a for _, itens in EVIDENCIAS_SLIDES for a, _, _ in itens]
 
 prs = Presentation()
 prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
@@ -286,29 +299,39 @@ texto(s, Inches(0.6), Inches(5.6), Inches(12.1), Inches(1.3), [
 rodape(s, n, "sql/00_criar_banco_e_tabela.sql")
 
 # 4 · Evidências AWS ------------------------------------------------------------
-s = novo(); n += 1
-cabecalho(s, "03 · Evidências", "O banco de dados criado na AWS")
-slot_w, slot_h = Inches(3.95), Inches(4.3)
-for i, (arq, legenda) in enumerate(EVIDENCIAS.items()):
-    x = Inches(0.6) + i * (slot_w + Inches(0.13))
-    y = Inches(1.75)
-    caminho = EVID / arq
-    if caminho.exists():
-        from PIL import Image
-        with Image.open(caminho) as im:
-            iw, ih = im.size
-        escala = min(slot_w / iw, slot_h / ih)
-        pw, ph = int(iw * escala), int(ih * escala)
-        pic = s.shapes.add_picture(str(caminho), x + (slot_w - pw) // 2, y + (slot_h - ph) // 2, pw, ph)
-        pic.line.color.rgb = VERDE_LINHA
-    else:
-        r = retangulo(s, x, y, slot_w, slot_h, VERMELHO_BG, linha=VERMELHO)
-        r.line.dash_style = MSO_LINE_DASH_STYLE.DASH
-        texto(s, x, y + slot_h / 2 - Inches(0.5), slot_w, Inches(1), ["PENDENTE", f"docs/evidencias/{arq}"],
-              tam=14, cor=VERMELHO, negrito=True, alinhar=PP_ALIGN.CENTER)
-    texto(s, x, y + slot_h + Inches(0.12), slot_w, Inches(0.6), f"{i + 1}. {legenda}", tam=13, cor=CINZA_TXT,
-          alinhar=PP_ALIGN.CENTER)
-rodape(s, n, "sql/00_criar_banco_e_tabela.sql")
+import tempfile
+from PIL import Image
+
+TMP = pathlib.Path(tempfile.mkdtemp(prefix="evid_"))
+num_evid = 0
+for titulo_ev, itens in EVIDENCIAS_SLIDES:
+    s = novo(); n += 1
+    cabecalho(s, "03 · Evidências na AWS", titulo_ev)
+    area_y, area_h = Inches(1.65), Inches(5.3)
+    slot_h = area_h // len(itens)
+    for k, (arq, recorte, legenda) in enumerate(itens):
+        num_evid += 1
+        y = area_y + k * slot_h
+        texto(s, Inches(0.6), y, Inches(12.1), Inches(0.35), f"{num_evid}. {legenda}", tam=13, cor=CINZA_TXT,
+              negrito=True)
+        caixa_w, caixa_h = Inches(12.1), slot_h - Inches(0.5)
+        caminho = EVID / arq
+        if caminho.exists():
+            with Image.open(caminho) as im:
+                x0, y0, x1, y1 = recorte
+                rec = im.convert("RGB").crop((x0, y0, min(x1, im.width), min(y1, im.height)))
+            tmp = TMP / arq
+            rec.save(tmp)
+            escala = min(caixa_w / rec.width, caixa_h / rec.height)
+            pw, ph = int(rec.width * escala), int(rec.height * escala)
+            pic = s.shapes.add_picture(str(tmp), Inches(0.6) + (caixa_w - pw) // 2, y + Inches(0.4), pw, ph)
+            pic.line.color.rgb = CINZA_BARRA
+        else:
+            r = retangulo(s, Inches(0.6), y + Inches(0.4), caixa_w, caixa_h, VERMELHO_BG, linha=VERMELHO)
+            r.line.dash_style = MSO_LINE_DASH_STYLE.DASH
+            texto(s, Inches(0.6), y + Inches(0.4) + caixa_h / 2 - Inches(0.3), caixa_w, Inches(0.6),
+                  f"PENDENTE: docs/evidencias/{arq}", tam=14, cor=VERMELHO, negrito=True, alinhar=PP_ALIGN.CENTER)
+    rodape(s, n, "sql/04_churn_por_genero.sql" if titulo_ev.startswith("Queries") else "sql/00_criar_banco_e_tabela.sql")
 
 # 5 · A base --------------------------------------------------------------------
 s = novo(); n += 1
@@ -498,28 +521,28 @@ cartao(s, Inches(7.5), Inches(1.75), Inches(5.25), Inches(1.75), f"+{br(dif)}%",
        "salário médio de quem saiu em relação a quem ficou: diferença mínima")
 cartao(s, Inches(7.5), Inches(3.65), Inches(5.25), Inches(1.75), "p = 0,23",
        "o teste t não encontra diferença significativa: a distribuição de salários é a mesma nos dois grupos")
-nota(s, Inches(0.6), Inches(6.25), Inches(12), "Medianas: 102 mil (saiu) e 100 mil (ficou), na moeda do dataset. Salário não serve "
+nota(s, Inches(0.6), Inches(6.25), Inches(12), "Medianas no Athena: 102,3 mil (saiu) e 99,2 mil (ficou), na moeda do dataset. Salário não serve "
      "para identificar risco de churn. Os sinais estão em comportamento (atividade, produtos) e perfil (idade, país).")
 rodape(s, n, "sql/10_salario_saiu_vs_ficou.sql")
 
 # 15 · Storage -----------------------------------------------------------------
 st = ler("storage_csv_vs_parquet")
 s = novo(); n += 1
-cabecalho(s, "Extra · Big Data Storage Structures", "Parquet guarda a mesma tabela em 36% do espaço")
-grafico_barras(s, Inches(0.5), Inches(1.7), Inches(6.6), Inches(4.2), ["CSV (texto)", "Parquet + Snappy\n(3 partições)"],
-               list(st.kb), [CINZA_BARRA, VERDE], formato='0" KB"', eixo_max=650, tam_rotulo=16,
-               legenda_serie="Tamanho (KB)")
-texto(s, Inches(7.5), Inches(1.75), Inches(5.25), Inches(4.4), [
-    [("Colunar: ", {"negrito": True, "cor": VERDE}), ("o Athena lê só as colunas da query. "
-     "Uma query de churn por país não toca nas outras 10 colunas.", {})],
-    "",
-    [("Comprimido: ", {"negrito": True, "cor": VERDE}), ("Snappy reduz o volume e, com ele, a conta do Athena "
-     "(US$ 5 por TB escaneado).", {})],
-    "",
-    [("Particionado por país: ", {"negrito": True, "cor": VERDE}), ("um filtro WHERE country = 'Germany' lê 1 "
-     "das 3 pastas no S3 (partition pruning).", {})],
-], tam=15, espaco=1.12)
-nota(s, Inches(0.6), Inches(6.25), Inches(12), "Tamanhos medidos localmente com o mesmo layout da query 12 (CTAS). "
+cabecalho(s, "Extra · Big Data Storage Structures", "Em Parquet, o Athena leu 335 vezes menos dado")
+# medição real no Athena ("Dados verificados"), mesma pergunta 3 nas duas tabelas
+grafico_barras(s, Inches(0.5), Inches(1.7), Inches(6.6), Inches(4.2),
+               ["Tabela CSV\n(churn_db.clientes)", "Tabela Parquet\n(churn_db.clientes_parquet)"],
+               [538.67, 1.61], [CINZA_BARRA, VERDE], formato='0.00" KB"', eixo_max=640, tam_rotulo=16,
+               legenda_serie="Dados verificados no Athena (KB)")
+cartao(s, Inches(7.5), Inches(1.75), Inches(5.25), Inches(1.75), "538,67 → 1,61 KB",
+       "dados verificados pelo Athena na mesma query de churn por país (é o que o Athena cobra)", estilo="escuro")
+texto(s, Inches(7.5), Inches(3.75), Inches(5.25), Inches(2.4), [
+    [("Colunar: ", {"negrito": True, "cor": VERDE}), ("lê só as 2 colunas da query, não as 12.", {})],
+    [("Comprimido (Snappy): ", {"negrito": True, "cor": VERDE}),
+     (f"a tabela inteira ocupa {br(st.pct_do_csv.iloc[1], 0)}% do CSV.", {})],
+    [("Particionado por país: ", {"negrito": True, "cor": VERDE}), ("filtro por país lê 1 das 3 pastas.", {})],
+], tam=14.5, espaco=1.2)
+nota(s, Inches(0.6), Inches(6.25), Inches(12), "Medido no console do Athena (evidência em docs/evidencias/04). "
      "Em 10 mil linhas a economia é de centavos. Em bilhões de linhas, é o que torna a análise viável.")
 rodape(s, n, "sql/12_extra_parquet_particionado.sql")
 
@@ -574,7 +597,7 @@ texto(s, Inches(12.2), Inches(7.05), Inches(0.5), Inches(0.25), str(n), tam=9, c
 
 DESTINO.parent.mkdir(parents=True, exist_ok=True)
 prs.save(DESTINO)
-pend = [a for a in EVIDENCIAS if not (EVID / a).exists()]
+pend = [a for a in EVIDENCIAS if not (EVID / a).exists()]  # lista de arquivos
 print(f"OK: {DESTINO} ({n} slides)")
 if pend:
     print("PENDENTE (prints da AWS): " + ", ".join(pend))

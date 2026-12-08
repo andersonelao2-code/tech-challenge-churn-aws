@@ -1,7 +1,7 @@
 -- =====================================================================
 -- Tech Challenge Fase 3 - Análise de Churn de Clientes Bancários (AWS)
 -- 00 - Criação do banco e da tabela no Athena
--- Pré-requisito: CSV (quebras de linha LF) em s3://SEU-BUCKET/raw/bank_churn/
+-- Pré-requisito: CSV (quebras de linha LF) em s3://tc-fase3-churn-grupo64-2026/raw/bank_churn/
 -- =====================================================================
 
 CREATE DATABASE IF NOT EXISTS churn_db
@@ -25,7 +25,7 @@ ROW FORMAT DELIMITED
 FIELDS TERMINATED BY ','
 LINES TERMINATED BY '\n'
 STORED AS TEXTFILE
-LOCATION 's3://SEU-BUCKET/raw/bank_churn/'
+LOCATION 's3://tc-fase3-churn-grupo64-2026/raw/bank_churn/'
 TBLPROPERTIES ('skip.header.line.count' = '1');
 
 -- Validação da carga: 10.000 linhas e nenhum NULL nas colunas numéricas

@@ -4,13 +4,13 @@ Rode esta lista antes de submeter. Itens do edital marcados com **(edital)**.
 
 ## AWS (edital)
 
-- [ ] Bucket S3 criado com o CSV (versão LF) em `raw/bank_churn/` **(edital)**
-- [ ] Banco `churn_db` e tabela `clientes` criados no Athena **(edital)**
-- [ ] Query de validação: 10.000 linhas e 0 nulos em todas as colunas
-- [ ] Queries 01–10 rodadas no Athena e números iguais a `results/metrics/respostas_referencia.md` **(edital)**
-- [ ] Extras rodados (11, 12 Parquet, 13) — opcional
-- [ ] Prints salvos em `docs/evidencias/` (01_bucket_s3, 02_athena_banco_tabela, 03_athena_query) **(edital)**
-- [ ] Apresentação regerada com os prints (sem quadro "PENDENTE") e PDF reexportado
+- [x] Bucket S3 criado com o CSV (versão LF) em `raw/bank_churn/` **(edital)**
+- [x] Banco `churn_db` e tabela `clientes` criados no Athena **(edital)**
+- [x] Query de validação: 10.000 linhas e 0 nulos em todas as colunas
+- [x] Queries 01–10 rodadas no Athena e números iguais a `results/metrics/respostas_referencia.md` **(edital)**
+- [x] Extras rodados (11, 12 Parquet, 13) — opcional
+- [x] Prints salvos em `docs/evidencias/` (01 bucket S3, 02 banco/tabela Athena, 03 query, 04 Parquet, 05 Glue) **(edital)**
+- [x] Apresentação regerada com os prints (sem quadro "PENDENTE") e PDF reexportado
 
 ## Vídeo (edital, máx. 5 min)
 
@@ -32,6 +32,6 @@ Rode esta lista antes de submeter. Itens do edital marcados com **(edital)**.
 - [x] `sql/` com um arquivo por pergunta e comentário da pergunta no topo
 - [x] `README.md` com identificação, arquitetura, respostas e como reproduzir
 - [x] Nenhum dataset nem credencial AWS commitados
-- [ ] Repositório **público** — confirmado em janela anônima
+- [x] Repositório **público** — confirmado sem login (HTTP 200)
 - [ ] `submissao/entrega.json` com o link do vídeo e PDF gerado
 - [ ] PDF de submissão enviado na plataforma FIAP

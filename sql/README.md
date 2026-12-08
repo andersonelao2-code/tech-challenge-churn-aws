@@ -1,7 +1,7 @@
 # sql/
 
 Scripts do Amazon Athena (dialeto Trino). Rode no editor do Athena **um comando por vez**, na
-ordem. Antes, troque `SEU-BUCKET` pelo nome do bucket em `00` e `12`.
+ordem. O bucket usado é `tc-fase3-churn-grupo64-2026` (us-east-2). Em outra conta, troque o nome do bucket em `00` e `12`.
 
 | Arquivo | O que faz |
 |---|---|
