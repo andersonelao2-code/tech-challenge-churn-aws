@@ -333,6 +333,97 @@ for titulo_ev, itens in EVIDENCIAS_SLIDES:
                   f"PENDENTE: docs/evidencias/{arq}", tam=14, cor=VERMELHO, negrito=True, alinhar=PP_ALIGN.CENTER)
     rodape(s, n, "sql/04_churn_por_genero.sql" if titulo_ev.startswith("Queries") else "sql/00_criar_banco_e_tabela.sql")
 
+# Código SQL (o edital pede o código das queries no vídeo) ----------------------
+def codigo(slide, x, y, w, h, titulo, sql, tam=11):
+    retangulo(slide, x, y, w, h, VERDE_ESC, forma=MSO_SHAPE.ROUNDED_RECTANGLE)
+    texto(slide, x + Inches(0.25), y + Inches(0.15), w - Inches(0.5), Inches(0.3), titulo, tam=11,
+          cor=AMBAR, negrito=True)
+    linhas = sql.strip("\n").split("\n")
+    texto(slide, x + Inches(0.25), y + Inches(0.5), w - Inches(0.5), h - Inches(0.6), linhas, tam=tam,
+          cor=BRANCO, fonte="Consolas", espaco=1.0)
+
+
+SQL_DDL_BANCO = """
+CREATE DATABASE IF NOT EXISTS churn_db;
+
+CREATE EXTERNAL TABLE IF NOT EXISTS churn_db.clientes (
+    customer_id      BIGINT,
+    credit_score     INT,
+    country          STRING,
+    gender           STRING,
+    age              INT,
+    tenure           INT,
+    balance          DOUBLE,
+    products_number  INT,
+    credit_card      INT,
+    active_member    INT,
+    estimated_salary DOUBLE,
+    churn            INT
+)
+ROW FORMAT DELIMITED FIELDS TERMINATED BY ','
+LINES TERMINATED BY '\\n'
+STORED AS TEXTFILE
+LOCATION 's3://tc-fase3-churn-grupo64-2026/raw/bank_churn/'
+TBLPROPERTIES ('skip.header.line.count' = '1');
+"""
+SQL_VALIDA = """
+SELECT COUNT(*)                AS linhas,
+       COUNT(*) - COUNT(churn) AS churn_nulo
+FROM churn_db.clientes;
+
+-- resultado: 10000 linhas | 0 nulos
+"""
+s = novo(); n += 1
+cabecalho(s, "03 · Código SQL no Athena", "Criação do banco e da tabela externa")
+codigo(s, Inches(0.6), Inches(1.65), Inches(7.6), Inches(5.25), "sql/00_criar_banco_e_tabela.sql", SQL_DDL_BANCO, tam=11)
+codigo(s, Inches(8.45), Inches(1.65), Inches(4.25), Inches(2.3), "Validação da carga", SQL_VALIDA, tam=11)
+texto(s, Inches(8.45), Inches(4.2), Inches(4.25), Inches(2.6), [
+    [("Tabela externa: ", {"negrito": True, "cor": VERDE_ESC}),
+     ("o Athena não copia os dados. A tabela só descreve as colunas e aponta para o arquivo no S3 (LOCATION).", {})],
+    [("Schema-on-read: ", {"negrito": True, "cor": VERDE_ESC}),
+     ("o formato é aplicado na hora da leitura; a linha de cabeçalho do CSV é ignorada.", {})],
+], tam=13, espaco=1.15)
+rodape(s, n, "sql/00_criar_banco_e_tabela.sql")
+
+SQL_Q = [
+    ("sql/02 · churn total", """
+SELECT COUNT(*)  AS total_clientes,
+       SUM(churn) AS sairam,
+       ROUND(100 * AVG(CAST(churn AS DOUBLE)), 2)
+                  AS pct_churn
+FROM churn_db.clientes;"""),
+    ("sql/03 · churn por país", """
+SELECT country AS pais, COUNT(*) AS clientes,
+       ROUND(100 * AVG(CAST(churn AS DOUBLE)), 2)
+               AS pct_churn
+FROM churn_db.clientes
+GROUP BY country
+ORDER BY pct_churn DESC;"""),
+    ("sql/07 · churn por nº de produtos", """
+SELECT products_number AS qtd_produtos,
+       COUNT(*) AS clientes,
+       ROUND(100 * AVG(CAST(churn AS DOUBLE)), 2)
+               AS pct_churn
+FROM churn_db.clientes
+GROUP BY products_number
+ORDER BY products_number;"""),
+    ("sql/08 · ativos x inativos", """
+SELECT CASE WHEN active_member = 1
+            THEN 'Ativo' ELSE 'Inativo' END AS status,
+       COUNT(*) AS clientes,
+       ROUND(100 * AVG(CAST(churn AS DOUBLE)), 2)
+               AS pct_churn
+FROM churn_db.clientes
+GROUP BY 1 ORDER BY pct_churn DESC;"""),
+]
+s = novo(); n += 1
+cabecalho(s, "03 · Código SQL no Athena", "Queries das perguntas: um arquivo .sql por pergunta")
+for k, (tit, q) in enumerate(SQL_Q):
+    cx = Inches(0.6) + (k % 2) * Inches(6.15)
+    cy = Inches(1.6) + (k // 2) * Inches(2.62)
+    codigo(s, cx, cy, Inches(5.95), Inches(2.47), tit, q, tam=11)
+rodape(s, n, "sql/01 a sql/13 no repositório")
+
 # 5 · A base --------------------------------------------------------------------
 s = novo(); n += 1
 cabecalho(s, "04 · Os dados", "10.000 clientes, 12 colunas, base limpa")
@@ -597,67 +688,79 @@ texto(s, Inches(12.2), Inches(7.05), Inches(0.5), Inches(0.25), str(n), tam=9, c
 
 # ------------------------------------------------------------- anotações --
 # Texto para ler na apresentação (aparece em "Anotações" no PowerPoint).
-# ~13 s por slide: os 19 slides somam cerca de 4 min 20 s em ritmo normal.
+# Formato: quem fala; nas perguntas, PERGUNTA e depois RESPOSTA. ~4 min 30 s lidos.
 NOTAS = [
     # 1 capa
-    "[ANDERSON] Olá, somos o Grupo 64, turma 2DTATBB: eu, Anderson, e a Pricilla. "
-    "Nossa pergunta é: por que o cliente vai embora do banco? "
-    "Montamos uma pipeline na AWS, com S3 e Athena, e respondemos tudo com SQL.",
+    "[ANDERSON]\nOlá, somos o Grupo 64, turma 2DTATBB: eu, Anderson, e a Pricilla. "
+    "Montamos uma pipeline na AWS, com S3 e Athena, para entender por que o cliente sai do banco.",
     # 2 problema
-    "[ANDERSON] Churn é quando o cliente encerra a conta. Para o banco é perda de receita, "
-    "e reter sai mais barato do que conquistar outro cliente. Estas são as dez perguntas que vamos responder.",
+    "[ANDERSON]\nChurn é quando o cliente encerra a conta, e reter sai mais barato do que conquistar outro. "
+    "Estas são as dez perguntas do desafio.",
     # 3 pipeline
-    "[ANDERSON] A arquitetura: o CSV com 10 mil clientes vai para um bucket no S3, nosso data lake. "
-    "A tabela fica no catálogo do Glue e o Athena roda o SQL direto no arquivo, sem servidor, "
-    "cobrando só pelo dado lido.",
+    "[ANDERSON]\nO CSV com 10 mil clientes foi para um bucket no S3. A tabela fica no catálogo do Glue, "
+    "e o Athena roda o SQL direto sobre o arquivo, sem servidor.",
     # 4 evidências S3 + Glue
-    "[ANDERSON] Este é o nosso bucket, com o dataset na pasta raw. Embaixo, o catálogo do Glue com o banco churn_db "
-    "e as tabelas clientes e clientes_parquet. (No vídeo: mostrar no console.)",
+    "[ANDERSON]\nEste é o bucket no S3, com o dataset na pasta raw. "
+    "Embaixo, o catálogo do Glue com o banco churn_db e as tabelas clientes e clientes_parquet.",
     # 5 evidências Athena banco
-    "[ANDERSON] No Athena, criamos o banco e a tabela externa clientes, com as 12 colunas, apontando para o S3. "
-    "A validação confirma 10 mil linhas e nenhum nulo.",
+    "[ANDERSON]\nAqui o banco churn_db no Athena, com a tabela clientes e as 12 colunas. "
+    "A validação deu 10 mil linhas e nenhum nulo.",
     # 6 evidências query
-    "[ANDERSON] Aqui a consulta da pergunta 4 rodando no Athena. Cada pergunta tem um script na pasta sql do "
-    "repositório. (No vídeo: rodar duas ou três queries ao vivo.)",
-    # 7 os dados
-    "[ANDERSON] A base tem 10 mil clientes, sem nulos e sem duplicados. O arquivo vinha com quebra de linha do Windows, "
-    "que no Athena deixaria o churn vazio. Corrigimos antes do upload.",
-    # 8 P1 e P2
-    "[PRICILLA] Perguntas 1 e 2: são 10 mil clientes e 2.037 saíram, 20,37% de churn. "
-    "Um em cada cinco. Essa é a nossa régua para comparar os grupos.",
-    # 9 P3 país
-    "[PRICILLA] Pergunta 3: a Alemanha tem 32% de churn, o dobro de França e Espanha. "
+    "[ANDERSON]\nE aqui uma das consultas executada no Athena: a da pergunta 4, "
+    "que calcula o teste estatístico dentro do próprio SQL.",
+    # 7 código: criação
+    "[ANDERSON]\nO código de criação: o banco churn_db e uma tabela externa, "
+    "que não copia os dados, só descreve as colunas e aponta para o arquivo no S3.",
+    # 8 código: consultas
+    "[ANDERSON]\nE estas são algumas queries das perguntas. Cada pergunta tem seu arquivo SQL, "
+    "e a taxa de churn é a média da coluna churn em cada grupo.",
+    # 9 os dados
+    "[ANDERSON]\nA base tem 12 colunas, sem nulos e sem duplicados. Corrigimos a quebra de linha do arquivo "
+    "antes do upload, senão o Athena leria a coluna churn vazia. Agora, a Pricilla apresenta as respostas.",
+    # 10 P1 e P2
+    "[PRICILLA]\nPERGUNTA 1: Quantos clientes estão presentes no dataset?\n"
+    "PERGUNTA 2: Qual a porcentagem de churn total?\n"
+    "RESPOSTA: São 10 mil clientes, e 2.037 saíram: 20,37% de churn, um em cada cinco. "
+    "Essa é a nossa régua.",
+    # 11 P3 país
+    "[PRICILLA]\nPERGUNTA 3: Qual a taxa de churn por país?\n"
+    "RESPOSTA: A Alemanha tem 32% de churn, o dobro de França e Espanha, que ficam em 16%. "
     "Tem um quarto dos clientes e 40% das saídas.",
-    # 10 P4 gênero
-    "[PRICILLA] Pergunta 4: sim, há diferença significativa. Mulheres saem 25%, homens 16,5%. "
-    "O teste no Athena deu z igual a 10,65, bem acima de 1,96: não é acaso.",
-    # 11 P5 idade
-    "[PRICILLA] Pergunta 5: entre 50 e 59 anos, 56% saíram, mais da metade. "
-    "A faixa de 40 a 59 anos é 35% da base e 63% das saídas.",
-    # 12 P6 saldo
-    "[PRICILLA] Pergunta 6: quem tem mais saldo sai mais, 91 mil de saldo médio contra 73 mil de quem ficou. "
-    "Saldo zero é o grupo mais fiel. Parte disso vem da Alemanha, que não tem clientes com saldo zero.",
-    # 13 P7 produtos
-    "[PRICILLA] Pergunta 7: com dois produtos o churn cai para 7,6%. Com um produto é 27,7%, "
+    # 12 P4 gênero
+    "[PRICILLA]\nPERGUNTA 4: Existe diferença significativa de churn entre gêneros?\n"
+    "RESPOSTA: Sim. Mulheres saem 25%, homens 16,5%. O teste no Athena deu z igual a 10,65, "
+    "bem acima de 1,96: a diferença não é acaso.",
+    # 13 P5 idade
+    "[PRICILLA]\nPERGUNTA 5: Quais são as faixas etárias com maior índice de churn?\n"
+    "RESPOSTA: De 50 a 59 anos, com 56%: mais da metade saiu. Depois vêm 60 a 69 e 40 a 49 anos. "
+    "Jovens quase não saem.",
+    # 14 P6 saldo
+    "[PRICILLA]\nPERGUNTA 6: Clientes com maior saldo tendem a sair mais ou menos do banco?\n"
+    "RESPOSTA: Saem mais. O saldo médio de quem saiu é 91 mil, contra 73 mil de quem ficou, "
+    "e quem tem saldo zero é o grupo mais fiel.",
+    # 15 P7 produtos
+    "[PRICILLA]\nPERGUNTA 7: Qual é a relação entre o número de produtos e o churn?\n"
+    "RESPOSTA: Não é linear. Com dois produtos o churn cai para 7,6%. Com um produto é 27,7%, "
     "e com três ou quatro quase todos saem.",
-    # 14 P8 ativos
-    "[PRICILLA] Pergunta 8: sim, inativos saem quase o dobro, 26,9% contra 14,3%. "
-    "A inatividade é um sinal que aparece antes da saída.",
-    # 15 P9 crédito
-    "[PRICILLA] Pergunta 9: o credit score praticamente não influencia. "
-    "O churn fica entre 18 e 22% em todas as faixas.",
-    # 16 P10 salário
-    "[PRICILLA] Pergunta 10: o salário médio de quem saiu e de quem ficou é quase igual, cerca de 100 mil, "
-    "e o teste confirma que a diferença não é significativa.",
-    # 17 storage
-    "[ANDERSON] Como extra de storage, convertemos a tabela para Parquet particionado por país. "
-    "A mesma consulta leu 538 KB no CSV e só 1,6 KB no Parquet, 335 vezes menos dado e menos custo.",
-    # 18 síntese
-    "[ANDERSON] Juntando os fatores: cliente alemão, de 40 a 59 anos e inativo tem 61% de churn. "
-    "Cliente ativo, com menos de 40 anos e dois produtos, só 2,8%.",
-    # 19 recomendações
-    "[ANDERSON] Recomendamos reativar inativos, oferecer o segundo produto, focar na faixa de 40 a 59 anos "
-    "e criar um plano para a Alemanha. Tudo está no nosso repositório. Obrigado!",
+    # 16 P8 ativos
+    "[PRICILLA]\nPERGUNTA 8: Clientes ativos têm menor probabilidade de churn?\n"
+    "RESPOSTA: Sim. Inativos saem quase o dobro: 26,9% contra 14,3% dos ativos.",
+    # 17 P9 crédito
+    "[PRICILLA]\nPERGUNTA 9: Existe alguma relação entre crédito e churn?\n"
+    "RESPOSTA: Praticamente não. O churn fica entre 18 e 22% em todas as faixas de credit score.",
+    # 18 P10 salário
+    "[PRICILLA]\nPERGUNTA 10: Compare o salário estimado médio entre clientes que saíram e os que permaneceram.\n"
+    "RESPOSTA: É quase igual, cerca de 100 mil nos dois grupos, e o teste confirma que a diferença "
+    "não é significativa.",
+    # 19 storage
+    "[ANDERSON]\nComo extra, convertemos a tabela para Parquet. "
+    "A mesma consulta leu 538 KB no CSV e só 1,6 KB no Parquet: 335 vezes menos dados.",
+    # 20 síntese
+    "[ANDERSON]\nJuntando os fatores: cliente alemão, de 40 a 59 anos e inativo tem 61% de churn. "
+    "Ativo, com menos de 40 anos e dois produtos, só 2,8%.",
+    # 21 recomendações
+    "[ANDERSON]\nRecomendamos reativar inativos, oferecer o segundo produto, focar em 40 a 59 anos "
+    "e um plano para a Alemanha. Obrigado!",
 ]
 assert len(NOTAS) == len(prs.slides), (len(NOTAS), len(prs.slides))
 for sl, txt in zip(prs.slides, NOTAS):
