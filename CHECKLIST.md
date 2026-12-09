@@ -12,9 +12,9 @@ Itens exigidos no enunciado.
 
 - [x] Evidências do banco de dados criado na AWS (`docs/evidencias/`)
 - [x] Scripts SQL (`sql/`)
-- [ ] Vídeo de no máximo 5 minutos mostrando:
-  - [ ] o bucket S3 contendo o dataset
-  - [ ] o banco criado no Athena
-  - [ ] o código SQL com as queries utilizadas
+- [x] Vídeo de no máximo 5 minutos (4 min 46 s) mostrando:
+  - [x] o bucket S3 contendo o dataset
+  - [x] o banco criado no Athena
+  - [x] o código SQL com as queries utilizadas
 - [x] Apresentação com as respostas e interpretações das perguntas, em PDF (`docs/apresentacao_executiva.pdf`)
 - [ ] PDF de submissão gerado com os links (repositório, vídeo, apresentação) e enviado na plataforma
