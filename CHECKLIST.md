@@ -17,4 +17,4 @@ Itens exigidos no enunciado.
   - [x] o banco criado no Athena
   - [x] o código SQL com as queries utilizadas
 - [x] Apresentação com as respostas e interpretações das perguntas, em PDF (`docs/apresentacao_executiva.pdf`)
-- [ ] PDF de submissão gerado com os links (repositório, vídeo, apresentação) e enviado na plataforma
+- [x] PDF de submissão gerado com os links (repositório, vídeo, apresentação) e enviado na plataforma
