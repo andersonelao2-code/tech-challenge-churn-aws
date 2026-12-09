@@ -27,7 +27,7 @@ Amazon Athena, respondida com SQL.**
 | Item | Link |
 |---|---|
 | Repositório | <https://github.com/andersonelao2-code/tech-challenge-churn-aws> |
-| Vídeo (≤ 5 min) | [Google Drive](https://drive.google.com/file/d/17SfccZfxOaScFG9YSqbWuTJFrV_3bRM9/view?usp=sharing) |
+| Vídeo (≤ 5 min) | [Google Drive](https://drive.google.com/file/d/1SNK0zjvrvJWPGeLdtqaivSjDeWg_ne3v/view?usp=sharing) |
 | Apresentação | <https://github.com/andersonelao2-code/tech-challenge-churn-aws/blob/main/docs/apresentacao_executiva.pdf> |
 | Evidências AWS | [`docs/evidencias/`](docs/evidencias/) (prints) · [`results/athena/resultados_athena.md`](results/athena/resultados_athena.md) (resultados das queries no Athena) |
 | Scripts SQL | [`sql/`](sql/) |
